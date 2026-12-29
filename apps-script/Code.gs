@@ -522,6 +522,20 @@ function clearCache() {
 }
 
 /**
+ * Jalankan fungsi ini satu kali di editor Apps Script untuk memicu
+ * persetujuan izin Google Sheets dan Google Drive.
+ */
+function testPermissions() {
+  getSpreadsheet_();
+  const folderId = PropertiesService.getScriptProperties().getProperty('DRIVE_FOLDER_ID');
+  if (folderId) {
+    DriveApp.getFolderById(folderId).getName();
+  } else {
+    DriveApp.getRootFolder().getName();
+  }
+}
+
+/**
  * Utilitas satu kali jalan untuk membuat header sheet sesuai spesifikasi
  * jika sheet belum ada atau masih kosong.
  */

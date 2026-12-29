@@ -558,6 +558,15 @@ export default function Admin() {
                   </label>
                 </div>
 
+                {notice.text && (
+                  <p
+                    role={notice.type === 'error' ? 'alert' : 'status'}
+                    className={notice.type === 'error' ? styles.error : styles.success}
+                  >
+                    {notice.text}
+                  </p>
+                )}
+
                 <div>
                   <Button type="submit" disabled={saving || uploading}>
                     {saving ? 'Menyimpan...' : 'Simpan Produk'}
@@ -773,6 +782,15 @@ export default function Admin() {
                     Aktif (tampil ke publik)
                   </label>
                 </div>
+
+                {notice.text && (
+                  <p
+                    role={notice.type === 'error' ? 'alert' : 'status'}
+                    className={notice.type === 'error' ? styles.error : styles.success}
+                  >
+                    {notice.text}
+                  </p>
+                )}
 
                 <div>
                   <Button type="submit" disabled={saving || uploading}>
