@@ -1,26 +1,30 @@
 import { useMemo, useState } from 'react';
 import ProductCard from '../components/ProductCard';
-import { MOCK_PRODUCTS } from '../data/mock';
+import StatusBlock from '../components/StatusBlock';
+import { fetchProducts } from '../lib/api';
+import { useApiData } from '../lib/useApiData';
+import { usePageMeta } from '../lib/usePageMeta';
 import styles from './Products.module.css';
 
 const CATEGORIES = ['Semua', 'Template', 'Source code', 'E-book'];
 
 export default function Products() {
+  usePageMeta('Produk Digital', 'Katalog template, source code, dan e-book siap pakai.');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [query, setQuery] = useState('');
+  const { data, loading, error, reload } = useApiData(fetchProducts);
 
   const products = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return MOCK_PRODUCTS.filter((item) => {
-      if (!item.active) return false;
+    return data.filter((item) => {
       if (selectedCategory !== 'Semua' && item.category !== selectedCategory) return false;
       if (!normalizedQuery) return true;
       return (
-        item.name.toLowerCase().includes(normalizedQuery) ||
-        item.summary.toLowerCase().includes(normalizedQuery)
+        String(item.name || '').toLowerCase().includes(normalizedQuery) ||
+        String(item.summary || '').toLowerCase().includes(normalizedQuery)
       );
     });
-  }, [selectedCategory, query]);
+  }, [data, selectedCategory, query]);
 
   return (
     <section className="section">
@@ -59,10 +63,14 @@ export default function Products() {
           </div>
         </div>
 
-        {products.length === 0 ? (
-          <div className="empty-state">
-            <p>Tidak ada produk yang cocok dengan pencarian Anda.</p>
-          </div>
+        {loading || error || products.length === 0 ? (
+          <StatusBlock
+            loading={loading}
+            error={error}
+            onRetry={reload}
+            empty={products.length === 0}
+            emptyMessage="Tidak ada produk yang cocok dengan pencarian Anda."
+          />
         ) : (
           <div className="grid-3">
             {products.map((product) => (

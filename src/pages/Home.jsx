@@ -2,13 +2,24 @@ import { Link } from 'react-router-dom';
 import Button from '../components/Button';
 import ProjectCard from '../components/ProjectCard';
 import ProductCard from '../components/ProductCard';
-import { MOCK_PRODUCTS, MOCK_PROJECTS, SERVICES_DATA, SITE_CONFIG } from '../data/mock';
+import StatusBlock from '../components/StatusBlock';
+import { SERVICES_DATA, SITE_CONFIG } from '../data/mock';
+import { fetchProducts, fetchProjects } from '../lib/api';
+import { useApiData } from '../lib/useApiData';
+import { usePageMeta } from '../lib/usePageMeta';
 import { buildWaUrl } from '../lib/whatsapp';
 import styles from './Home.module.css';
 
 export default function Home() {
-  const featuredProjects = MOCK_PROJECTS.filter((p) => p.active && p.featured).slice(0, 3);
-  const featuredProducts = MOCK_PRODUCTS.filter((p) => p.active && p.featured).slice(0, 3);
+  usePageMeta(
+    'Beranda',
+    'Saya merancang dan membangun website serta aplikasi mobile dari ide sampai siap dipakai. Tersedia juga produk digital siap pakai.'
+  );
+  const projectsState = useApiData(fetchProjects);
+  const productsState = useApiData(fetchProducts);
+
+  const featuredProjects = projectsState.data.filter((p) => p.featured).slice(0, 3);
+  const featuredProducts = productsState.data.filter((p) => p.featured).slice(0, 3);
   const waConsultUrl = buildWaUrl(`Halo ${SITE_CONFIG.brandName}, saya ingin mendiskusikan kebutuhan aplikasi.`);
 
   return (
@@ -42,11 +53,21 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid-3">
-            {featuredProjects.map((project, index) => (
-              <ProjectCard key={project.id} project={project} index={index} />
-            ))}
-          </div>
+          {projectsState.loading || projectsState.error || featuredProjects.length === 0 ? (
+            <StatusBlock
+              loading={projectsState.loading}
+              error={projectsState.error}
+              onRetry={projectsState.reload}
+              empty={featuredProjects.length === 0}
+              emptyMessage="Belum ada karya pilihan yang ditampilkan."
+            />
+          ) : (
+            <div className="grid-3">
+              {featuredProjects.map((project, index) => (
+                <ProjectCard key={project.id} project={project} index={index} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -84,11 +105,21 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid-3">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {productsState.loading || productsState.error || featuredProducts.length === 0 ? (
+            <StatusBlock
+              loading={productsState.loading}
+              error={productsState.error}
+              onRetry={productsState.reload}
+              empty={featuredProducts.length === 0}
+              emptyMessage="Belum ada produk unggulan yang ditampilkan."
+            />
+          ) : (
+            <div className="grid-3">
+              {featuredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

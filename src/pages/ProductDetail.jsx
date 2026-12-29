@@ -1,13 +1,32 @@
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button';
-import { MOCK_PRODUCTS } from '../data/mock';
+import StatusBlock from '../components/StatusBlock';
+import { fetchProducts } from '../lib/api';
+import { useApiData } from '../lib/useApiData';
+import { usePageMeta } from '../lib/usePageMeta';
 import { formatRupiah } from '../lib/format';
 import { buildProductOrderWaUrl } from '../lib/whatsapp';
 import styles from './Detail.module.css';
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  const product = MOCK_PRODUCTS.find((p) => p.active && p.slug === slug);
+  const { data, loading, error, reload } = useApiData(fetchProducts);
+  const product = data.find((p) => p.slug === slug);
+
+  usePageMeta(
+    product ? product.name : 'Detail Produk',
+    product ? product.summary : 'Detail produk digital siap pakai.'
+  );
+
+  if (loading || error) {
+    return (
+      <section className="section">
+        <div className="container">
+          <StatusBlock loading={loading} error={error} onRetry={reload} />
+        </div>
+      </section>
+    );
+  }
 
   if (!product) {
     return (

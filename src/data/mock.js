@@ -3,11 +3,11 @@
  * Ganti bagian bertanda [...] sesuai data asli Anda, atau hubungkan ke Google Sheets di Tahap 4.
  */
 export const SITE_CONFIG = {
-  brandName: '[Nama Anda]',
+  brandName: 'POPY INDRA WIRYANTO',
   waNumber: import.meta.env.VITE_WA_NUMBER || '[NOMOR]',
-  waDisplay: '[nomor Anda]',
+  waDisplay: '085853916021',
   email: '[EMAIL]',
-  domain: '[DOMAIN]',
+  domain: 'https://portofolio-appscript.pages.dev/karya',
   tagline: 'Pembuat website dan aplikasi mobile untuk usaha Anda.',
   heroTitle: 'Website dan aplikasi mobile untuk usaha Anda',
   heroSubtitle:

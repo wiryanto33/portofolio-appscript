@@ -1,10 +1,12 @@
 import ContactForm from '../components/ContactForm';
 import Button from '../components/Button';
 import { SITE_CONFIG } from '../data/mock';
+import { usePageMeta } from '../lib/usePageMeta';
 import { buildWaUrl } from '../lib/whatsapp';
 import styles from './Contact.module.css';
 
 export default function Contact() {
+  usePageMeta('Kontak', 'Hubungi melalui WhatsApp, email, atau kirim pesan kebutuhan proyek.');
   const waUrl = buildWaUrl(`Halo ${SITE_CONFIG.brandName}, saya ingin berkonsultasi.`);
 
   return (

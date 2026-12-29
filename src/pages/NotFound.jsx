@@ -1,6 +1,8 @@
 import Button from '../components/Button';
+import { usePageMeta } from '../lib/usePageMeta';
 
 export default function NotFound() {
+  usePageMeta('Halaman Tidak Ditemukan', 'Halaman yang Anda cari tidak tersedia.');
   return (
     <section className="section">
       <div className="container">

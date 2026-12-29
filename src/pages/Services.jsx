@@ -1,8 +1,13 @@
 import ContactForm from '../components/ContactForm';
 import { SERVICES_DATA } from '../data/mock';
+import { usePageMeta } from '../lib/usePageMeta';
 import styles from './Services.module.css';
 
 export default function Services() {
+  usePageMeta(
+    'Jasa',
+    'Layanan pembuatan website dan aplikasi mobile beserta cakupan kerja dan alur pengerjaan.'
+  );
   return (
     <section className="section">
       <div className="container">

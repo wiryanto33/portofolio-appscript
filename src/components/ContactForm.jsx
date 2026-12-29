@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { submitLead } from '../lib/api';
 import Button from './Button';
 import styles from './ContactForm.module.css';
 
@@ -59,7 +60,7 @@ export default function ContactForm({ source = '/kontak', defaultNeed = 'Pembuat
       if (onSubmitLead) {
         await onSubmitLead(payload);
       } else {
-        await new Promise((resolve) => setTimeout(resolve, 350));
+        await submitLead(payload);
       }
 
       setStatus('success');
