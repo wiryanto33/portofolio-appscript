@@ -1,1 +1,0 @@
-import{j as a}from"./index-gVCzIHAM.js";function r(){return a.jsxs("section",{className:"container page-placeholder",children:[a.jsx("h1",{children:"Produk"}),a.jsx("p",{children:"Katalog produk digital siap pakai dengan filter kategori dan pencarian."})]})}export{r as default};

@@ -1,0 +1,95 @@
+.intro {
+  max-width: 64ch;
+  margin-bottom: 40px;
+}
+
+.lead {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+.servicesGrid {
+  margin-bottom: var(--section-gap);
+}
+
+.card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  background-color: var(--bg);
+}
+
+.summary {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+.subhead {
+  margin-top: 20px;
+  font-size: 18px;
+}
+
+.list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workflowSection {
+  margin-bottom: var(--section-gap);
+}
+
+.workflowGrid {
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.stepCard {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  background-color: var(--surface);
+}
+
+.stepNumber {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--teal);
+  margin-bottom: 8px;
+}
+
+.formSection {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.formCard {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  background-color: var(--bg);
+}
+
+@media (max-width: 960px) {
+  .workflowGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .formSection {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .workflowGrid {
+    grid-template-columns: 1fr;
+  }
+}

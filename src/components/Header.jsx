@@ -4,11 +4,9 @@ import { SITE_CONFIG } from '../data/mock';
 import styles from './Header.module.css';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Beranda', end: true },
   { to: '/karya', label: 'Karya' },
   { to: '/jasa', label: 'Jasa' },
   { to: '/produk', label: 'Produk' },
-  { to: '/kontak', label: 'Kontak' },
 ];
 
 export default function Header() {
@@ -44,7 +42,6 @@ export default function Header() {
               <li key={item.to}>
                 <NavLink
                   to={item.to}
-                  end={item.end}
                   onClick={closeMenu}
                   className={({ isActive }) =>
                     `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
@@ -54,6 +51,11 @@ export default function Header() {
                 </NavLink>
               </li>
             ))}
+            <li>
+              <Link to="/kontak" onClick={closeMenu} className={styles.ctaButton}>
+                Konsultasi
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

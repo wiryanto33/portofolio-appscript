@@ -1,1 +1,0 @@
-import{j as a,S as e}from"./index-gVCzIHAM.js";function r(){return a.jsxs("section",{className:"container page-placeholder",children:[a.jsx("h1",{children:"Kontak"}),a.jsxs("p",{children:["Hubungi ",e.brandName," melalui WhatsApp (",e.waNumber,"), email (",e.email,"), atau kirim pesan lewat form."]})]})}export{r as default};

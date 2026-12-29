@@ -1,13 +1,17 @@
-import { Link } from 'react-router-dom';
+import Button from '../components/Button';
 
 export default function NotFound() {
   return (
-    <section className="container page-placeholder">
-      <h1>Halaman tidak ditemukan</h1>
-      <p>Tautan yang Anda buka tidak tersedia atau sudah dipindahkan.</p>
-      <p>
-        <Link to="/">Kembali ke beranda</Link>
-      </p>
+    <section className="section">
+      <div className="container">
+        <h1>Halaman tidak ditemukan</h1>
+        <p style={{ color: 'var(--muted)', marginTop: '12px' }}>
+          Tautan yang Anda buka tidak tersedia atau sudah dipindahkan.
+        </p>
+        <div style={{ marginTop: '24px' }}>
+          <Button to="/">Kembali ke beranda</Button>
+        </div>
+      </div>
     </section>
   );
 }

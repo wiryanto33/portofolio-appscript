@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 68px;
+  min-height: 72px;
   gap: 16px;
 }
 
@@ -44,14 +44,14 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 8px;
+  gap: 12px;
 }
 
 .navLink {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 10px;
   border-radius: var(--radius-control);
   text-decoration: none;
   color: var(--muted);
@@ -64,7 +64,23 @@
 
 .navLinkActive {
   color: var(--teal);
-  background-color: var(--teal-soft);
+}
+
+.ctaButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  background-color: var(--teal);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ctaButton:hover {
+  opacity: 0.92;
 }
 
 @media (max-width: 640px) {
@@ -92,10 +108,11 @@
   .navList {
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: 8px;
   }
 
-  .navLink {
+  .navLink,
+  .ctaButton {
     width: 100%;
   }
 }

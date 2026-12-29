@@ -1,0 +1,49 @@
+.grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.lead {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+
+.channels {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.channelCard {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  background-color: var(--surface);
+}
+
+.channelValue {
+  margin: 6px 0 14px;
+  color: var(--muted);
+}
+
+.formCard {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  background-color: var(--bg);
+}
+
+.formNote {
+  margin: 8px 0 20px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
