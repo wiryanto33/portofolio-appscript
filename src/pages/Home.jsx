@@ -3,14 +3,16 @@ import Button from '../components/Button';
 import ProjectCard from '../components/ProjectCard';
 import ProductCard from '../components/ProductCard';
 import StatusBlock from '../components/StatusBlock';
-import { SERVICES_DATA, SITE_CONFIG } from '../data/mock';
+import { SERVICES_DATA } from '../data/mock';
 import { fetchProducts, fetchProjects } from '../lib/api';
+import { useSiteConfig } from '../lib/siteContext';
 import { useApiData } from '../lib/useApiData';
 import { usePageMeta } from '../lib/usePageMeta';
 import { buildWaUrl } from '../lib/whatsapp';
 import styles from './Home.module.css';
 
 export default function Home() {
+  const { site } = useSiteConfig();
   usePageMeta(
     'Beranda',
     'Saya merancang dan membangun website serta aplikasi mobile dari ide sampai siap dipakai. Tersedia juga produk digital siap pakai.'
@@ -20,15 +22,18 @@ export default function Home() {
 
   const featuredProjects = projectsState.data.filter((p) => p.featured).slice(0, 3);
   const featuredProducts = productsState.data.filter((p) => p.featured).slice(0, 3);
-  const waConsultUrl = buildWaUrl(`Halo ${SITE_CONFIG.brandName}, saya ingin mendiskusikan kebutuhan aplikasi.`);
+  const waConsultUrl = buildWaUrl(
+    `Halo ${site.brandName}, saya ingin mendiskusikan kebutuhan aplikasi.`,
+    site.waNumber
+  );
 
   return (
     <>
       <section className={styles.hero}>
         <div className={`container ${styles.heroGrid}`}>
           <div>
-            <h1>{SITE_CONFIG.heroTitle}</h1>
-            <p className={styles.heroSubtitle}>{SITE_CONFIG.heroSubtitle}</p>
+            <h1>{site.heroTitle}</h1>
+            <p className={styles.heroSubtitle}>{site.heroSubtitle}</p>
             <div className={styles.heroActions}>
               <Button to="/kontak">Diskusikan proyek</Button>
               <Button variant="outline" to="/produk">
@@ -128,7 +133,7 @@ export default function Home() {
           <div>
             <h2 className={styles.ctaTitle}>Punya kebutuhan aplikasi?</h2>
             <p className={styles.ctaSubtitle}>
-              Ceritakan lewat WhatsApp: {SITE_CONFIG.waDisplay}
+              Ceritakan lewat WhatsApp: {site.waDisplay}
             </p>
           </div>
           <Button href={waConsultUrl} target="_blank" rel="noopener noreferrer">

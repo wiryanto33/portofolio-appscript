@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import StatusBlock from '../components/StatusBlock';
 import { fetchProducts } from '../lib/api';
+import { useSiteConfig } from '../lib/siteContext';
 import { useApiData } from '../lib/useApiData';
 import { usePageMeta } from '../lib/usePageMeta';
 import { formatRupiah } from '../lib/format';
@@ -10,6 +11,7 @@ import styles from './Detail.module.css';
 
 export default function ProductDetail() {
   const { slug } = useParams();
+  const { site } = useSiteConfig();
   const { data, loading, error, reload } = useApiData(fetchProducts);
   const product = data.find((p) => p.slug === slug);
 
@@ -45,7 +47,7 @@ export default function ProductDetail() {
   }
 
   const priceText = formatRupiah(product.price);
-  const waOrderUrl = buildProductOrderWaUrl(product.name, priceText);
+  const waOrderUrl = buildProductOrderWaUrl(product.name, priceText, site);
 
   return (
     <section className="section">

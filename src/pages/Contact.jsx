@@ -1,13 +1,14 @@
 import ContactForm from '../components/ContactForm';
 import Button from '../components/Button';
-import { SITE_CONFIG } from '../data/mock';
+import { useSiteConfig } from '../lib/siteContext';
 import { usePageMeta } from '../lib/usePageMeta';
 import { buildWaUrl } from '../lib/whatsapp';
 import styles from './Contact.module.css';
 
 export default function Contact() {
+  const { site } = useSiteConfig();
   usePageMeta('Kontak', 'Hubungi melalui WhatsApp, email, atau kirim pesan kebutuhan proyek.');
-  const waUrl = buildWaUrl(`Halo ${SITE_CONFIG.brandName}, saya ingin berkonsultasi.`);
+  const waUrl = buildWaUrl(`Halo ${site.brandName}, saya ingin berkonsultasi.`, site.waNumber);
 
   return (
     <section className="section">
@@ -22,7 +23,7 @@ export default function Contact() {
             <div className={styles.channels}>
               <div className={styles.channelCard}>
                 <h3>WhatsApp</h3>
-                <p className={styles.channelValue}>{SITE_CONFIG.waDisplay}</p>
+                <p className={styles.channelValue}>{site.waDisplay}</p>
                 <Button href={waUrl} target="_blank" rel="noopener noreferrer">
                   Chat di WhatsApp
                 </Button>
@@ -30,7 +31,7 @@ export default function Contact() {
 
               <div className={styles.channelCard}>
                 <h3>Email</h3>
-                <p className={styles.channelValue}>{SITE_CONFIG.email}</p>
+                <p className={styles.channelValue}>{site.email}</p>
               </div>
             </div>
           </div>

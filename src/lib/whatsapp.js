@@ -2,25 +2,27 @@ import { SITE_CONFIG } from '../data/mock';
 
 /**
  * Membersihkan nomor WhatsApp untuk tautan wa.me.
- * Jika masih placeholder, kembalikan "#kontak-whatsapp" atau wa.me placeholder aman.
  * @param {string} message
+ * @param {string} [waNumber]
  * @returns {string}
  */
-export function buildWaUrl(message) {
-  const digits = String(SITE_CONFIG.waNumber || '').replace(/\D/g, '');
+export function buildWaUrl(message, waNumber) {
+  const digits = String(waNumber || SITE_CONFIG.waNumber || '').replace(/\D/g, '');
   const number = digits || '[NOMOR]';
   const encoded = encodeURIComponent(message || '');
   return `https://wa.me/${number}?text=${encoded}`;
 }
 
 /**
- * Membentuk URL WhatsApp pemesanan produk sesuai SPEC.md:
- * "Halo [NAMA], saya ingin memesan {nama produk} seharga {harga}."
+ * Membentuk URL WhatsApp pemesanan produk sesuai SPEC.md.
  * @param {string} productName
  * @param {string} formattedPrice
+ * @param {{ brandName?: string, waNumber?: string }} [site]
  * @returns {string}
  */
-export function buildProductOrderWaUrl(productName, formattedPrice) {
-  const text = `Halo ${SITE_CONFIG.brandName}, saya ingin memesan ${productName} seharga ${formattedPrice}.`;
-  return buildWaUrl(text);
+export function buildProductOrderWaUrl(productName, formattedPrice, site) {
+  const brand = (site && site.brandName) || SITE_CONFIG.brandName;
+  const waNum = site && site.waNumber;
+  const text = `Halo ${brand}, saya ingin memesan ${productName} seharga ${formattedPrice}.`;
+  return buildWaUrl(text, waNum);
 }

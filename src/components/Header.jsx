@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { SITE_CONFIG } from '../data/mock';
+import { useSiteConfig } from '../lib/siteContext';
 import styles from './Header.module.css';
 
 const NAV_ITEMS = [
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { site } = useSiteConfig();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -18,7 +19,7 @@ export default function Header() {
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
         <Link to="/" className={styles.brand} onClick={closeMenu}>
-          {SITE_CONFIG.brandName}
+          {site.brandName}
         </Link>
 
         <button

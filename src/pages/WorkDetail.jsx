@@ -1,8 +1,8 @@
 import { Link, useParams } from 'react-router-dom';
 import Button from '../components/Button';
 import StatusBlock from '../components/StatusBlock';
-import { SITE_CONFIG } from '../data/mock';
 import { fetchProjects } from '../lib/api';
+import { useSiteConfig } from '../lib/siteContext';
 import { useApiData } from '../lib/useApiData';
 import { usePageMeta } from '../lib/usePageMeta';
 import { buildWaUrl } from '../lib/whatsapp';
@@ -10,6 +10,7 @@ import styles from './Detail.module.css';
 
 export default function WorkDetail() {
   const { slug } = useParams();
+  const { site } = useSiteConfig();
   const { data, loading, error, reload } = useApiData(fetchProjects);
   const project = data.find((p) => p.slug === slug);
 
@@ -45,7 +46,8 @@ export default function WorkDetail() {
   }
 
   const waUrl = buildWaUrl(
-    `Halo ${SITE_CONFIG.brandName}, saya tertarik berdiskusi mengenai proyek serupa ${project.title}.`
+    `Halo ${site.brandName}, saya tertarik berdiskusi mengenai proyek serupa ${project.title}.`,
+    site.waNumber
   );
 
   return (

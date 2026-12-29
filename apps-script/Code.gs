@@ -1,5 +1,7 @@
 const CACHE_TTL_SECONDS = 300;
+const ADMIN_SESSION_TTL_SECONDS = 7200;
 const LOCK_TIMEOUT_MS = 10000;
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 const PIPE_FIELDS = {
   includes: true,
   tech: true,
@@ -9,9 +11,14 @@ const BOOLEAN_FIELDS = {
   featured: true,
   active: true,
 };
+const ALLOWED_IMAGE_TYPES = {
+  'image/webp': true,
+  'image/jpeg': true,
+  'image/png': true,
+};
 
 /**
- * Menangani permintaan GET untuk mengambil daftar produk atau proyek aktif.
+ * Menangani permintaan GET publik: products, projects, dan settings.
  * @param {GoogleAppsScript.Events.DoGet} e
  * @returns {GoogleAppsScript.Content.TextOutput}
  */
@@ -20,10 +27,13 @@ function doGet(e) {
     const action = e && e.parameter ? String(e.parameter.action || '').trim() : '';
 
     if (action === 'products') {
-      return jsonResponse_(true, getPublicRows_('products'));
+      return jsonResponse_(true, getSheetRows_('products', true));
     }
     if (action === 'projects') {
-      return jsonResponse_(true, getPublicRows_('projects'));
+      return jsonResponse_(true, getSheetRows_('projects', true));
+    }
+    if (action === 'settings') {
+      return jsonResponse_(true, getSettingsMap_());
     }
 
     return jsonResponse_(false, null, 'Aksi tidak dikenal');
@@ -33,8 +43,7 @@ function doGet(e) {
 }
 
 /**
- * Menangani permintaan POST untuk menyimpan data form kontak (leads).
- * Mengirimkan JSON sebagai text/plain;charset=utf-8 dari frontend agar bebas preflight CORS.
+ * Menangani permintaan POST untuk lead publik dan operasi panel admin.
  * @param {GoogleAppsScript.Events.DoPost} e
  * @returns {GoogleAppsScript.Content.TextOutput}
  */
@@ -53,27 +62,69 @@ function doPost(e) {
     }
 
     const action = payload && payload.action ? String(payload.action).trim() : '';
-    if (action !== 'lead') {
-      return jsonResponse_(false, null, 'Aksi tidak dikenal');
+
+    if (action === 'lead') {
+      return handleLead_(payload);
+    }
+    if (action === 'admin_login') {
+      return handleAdminLogin_(payload);
+    }
+    if (action === 'admin_logout') {
+      return handleAdminLogout_(payload);
     }
 
-    return handleLead_(payload);
+    // Semua aksi admin di bawah ini wajib memiliki token sesi yang valid.
+    if (action.indexOf('admin_') === 0) {
+      verifyAdminToken_(payload.token);
+
+      if (action === 'admin_list') {
+        return jsonResponse_(true, {
+          products: getSheetRows_('products', false),
+          projects: getSheetRows_('projects', false),
+          settings: getSettingsMap_(),
+        });
+      }
+      if (action === 'admin_save_product') {
+        return jsonResponse_(true, saveRecord_('products', payload.item, 'prd'));
+      }
+      if (action === 'admin_delete_product') {
+        return jsonResponse_(true, deleteRecord_('products', payload.id));
+      }
+      if (action === 'admin_save_project') {
+        return jsonResponse_(true, saveRecord_('projects', payload.item, 'prj'));
+      }
+      if (action === 'admin_delete_project') {
+        return jsonResponse_(true, deleteRecord_('projects', payload.id));
+      }
+      if (action === 'admin_save_settings') {
+        return jsonResponse_(true, saveSettingsMap_(payload.settings || {}));
+      }
+      if (action === 'admin_upload_image') {
+        return jsonResponse_(true, uploadImageToDrive_(payload));
+      }
+    }
+
+    return jsonResponse_(false, null, 'Aksi tidak dikenal');
   } catch (err) {
     return jsonResponse_(false, null, err.message || 'Terjadi kesalahan server');
   }
 }
 
 /**
- * Mengambil baris aktif dari sheet 'products' atau 'projects' dengan cache 5 menit.
+ * Mengambil baris dari sheet 'products' atau 'projects'.
  * @param {'products'|'projects'} sheetName
+ * @param {boolean} onlyActive
  * @returns {Array<Object>}
  */
-function getPublicRows_(sheetName) {
+function getSheetRows_(sheetName, onlyActive) {
   const cache = CacheService.getScriptCache();
   const cacheKey = 'cache_' + sheetName;
-  const cached = cache.get(cacheKey);
-  if (cached) {
-    return JSON.parse(cached);
+
+  if (onlyActive) {
+    const cached = cache.get(cacheKey);
+    if (cached) {
+      return JSON.parse(cached);
+    }
   }
 
   const ss = getSpreadsheet_();
@@ -84,7 +135,9 @@ function getPublicRows_(sheetName) {
 
   const values = sheet.getDataRange().getValues();
   if (values.length < 2) {
-    cache.put(cacheKey, '[]', CACHE_TTL_SECONDS);
+    if (onlyActive) {
+      cache.put(cacheKey, '[]', CACHE_TTL_SECONDS);
+    }
     return [];
   }
 
@@ -111,13 +164,44 @@ function getPublicRows_(sheetName) {
       }
     }
 
-    if (item.active === true) {
+    if (!onlyActive || item.active === true) {
       results.push(item);
     }
   }
 
-  cache.put(cacheKey, JSON.stringify(results), CACHE_TTL_SECONDS);
+  if (onlyActive) {
+    cache.put(cacheKey, JSON.stringify(results), CACHE_TTL_SECONDS);
+  }
   return results;
+}
+
+/**
+ * Mengambil konfigurasi situs dari sheet 'settings' (opsional jika belum ada).
+ * @returns {Object}
+ */
+function getSettingsMap_() {
+  const cache = CacheService.getScriptCache();
+  const cached = cache.get('cache_settings');
+  if (cached) {
+    return JSON.parse(cached);
+  }
+
+  const ss = getSpreadsheet_();
+  const sheet = ss.getSheetByName('settings');
+  if (!sheet) {
+    return {};
+  }
+
+  const values = sheet.getDataRange().getValues();
+  const map = {};
+  for (let i = 1; i < values.length; i++) {
+    const key = String(values[i][0] || '').trim();
+    if (!key) continue;
+    map[key] = values[i][1] === null || values[i][1] === undefined ? '' : String(values[i][1]);
+  }
+
+  cache.put('cache_settings', JSON.stringify(map), CACHE_TTL_SECONDS);
+  return map;
 }
 
 /**
@@ -126,7 +210,6 @@ function getPublicRows_(sheetName) {
  * @returns {GoogleAppsScript.Content.TextOutput}
  */
 function handleLead_(payload) {
-  // Honeypot: jika terisi oleh bot, kembalikan sukses tanpa menyimpan ke sheet.
   if (String(payload.honeypot || '').trim() !== '') {
     return jsonResponse_(true, { saved: true });
   }
@@ -137,24 +220,12 @@ function handleLead_(payload) {
   const need = String(payload.need || '').trim().slice(0, 100);
   const source = String(payload.source || '').trim().slice(0, 100);
 
-  if (!name) {
-    return jsonResponse_(false, null, 'Nama wajib diisi');
-  }
-  if (name.length > 100) {
-    return jsonResponse_(false, null, 'Nama maksimal 100 karakter');
-  }
-  if (!contact) {
-    return jsonResponse_(false, null, 'Kontak wajib diisi');
-  }
-  if (contact.length > 100) {
-    return jsonResponse_(false, null, 'Kontak maksimal 100 karakter');
-  }
-  if (!message) {
-    return jsonResponse_(false, null, 'Pesan wajib diisi');
-  }
-  if (message.length > 2000) {
-    return jsonResponse_(false, null, 'Pesan maksimal 2000 karakter');
-  }
+  if (!name) return jsonResponse_(false, null, 'Nama wajib diisi');
+  if (name.length > 100) return jsonResponse_(false, null, 'Nama maksimal 100 karakter');
+  if (!contact) return jsonResponse_(false, null, 'Kontak wajib diisi');
+  if (contact.length > 100) return jsonResponse_(false, null, 'Kontak maksimal 100 karakter');
+  if (!message) return jsonResponse_(false, null, 'Pesan wajib diisi');
+  if (message.length > 2000) return jsonResponse_(false, null, 'Pesan maksimal 2000 karakter');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(LOCK_TIMEOUT_MS);
@@ -178,6 +249,205 @@ function handleLead_(payload) {
   }
 
   return jsonResponse_(true, { saved: true });
+}
+
+/**
+ * Autentikasi admin menggunakan Script Property ADMIN_PASSWORD.
+ */
+function handleAdminLogin_(payload) {
+  const expected = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+  if (!expected) {
+    return jsonResponse_(false, null, 'Script Property ADMIN_PASSWORD belum diatur');
+  }
+
+  const password = String((payload && payload.password) || '');
+  if (!password || password !== expected) {
+    return jsonResponse_(false, null, 'Kata sandi admin salah');
+  }
+
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put('admin_token_' + token, '1', ADMIN_SESSION_TTL_SECONDS);
+  return jsonResponse_(true, { token: token, expiresIn: ADMIN_SESSION_TTL_SECONDS });
+}
+
+function handleAdminLogout_(payload) {
+  const token = String((payload && payload.token) || '').trim();
+  if (token) {
+    CacheService.getScriptCache().remove('admin_token_' + token);
+  }
+  return jsonResponse_(true, { loggedOut: true });
+}
+
+function verifyAdminToken_(token) {
+  const clean = String(token || '').trim();
+  if (!clean) {
+    throw new Error('Sesi admin tidak valid atau sudah berakhir');
+  }
+  const valid = CacheService.getScriptCache().get('admin_token_' + clean);
+  if (!valid) {
+    throw new Error('Sesi admin tidak valid atau sudah berakhir');
+  }
+}
+
+/**
+ * Menambah atau memperbarui baris di sheet 'products' atau 'projects'.
+ */
+function saveRecord_(sheetName, item, idPrefix) {
+  if (!item || typeof item !== 'object') {
+    throw new Error('Data tidak valid');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(LOCK_TIMEOUT_MS);
+  try {
+    const ss = getSpreadsheet_();
+    const sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      throw new Error('Sheet "' + sheetName + '" tidak ditemukan');
+    }
+
+    const values = sheet.getDataRange().getValues();
+    if (values.length < 1) {
+      throw new Error('Header sheet "' + sheetName + '" kosong');
+    }
+
+    const headers = values[0].map((h) => String(h || '').trim());
+    const idCol = headers.indexOf('id');
+    if (idCol === -1) {
+      throw new Error('Kolom "id" tidak ditemukan');
+    }
+
+    const recordId = String(item.id || '').trim() || idPrefix + '-' + Date.now();
+    const rowData = headers.map((key) => {
+      if (key === 'id') return recordId;
+      const val = item[key];
+      if (BOOLEAN_FIELDS[key]) return Boolean(val);
+      if (PIPE_FIELDS[key]) {
+        return Array.isArray(val) ? val.map((v) => String(v).trim()).filter(Boolean).join('|') : String(val || '');
+      }
+      if (key === 'price') return Number(val) || 0;
+      return sanitizeCell_(String(val === undefined || val === null ? '' : val).trim());
+    });
+
+    let targetRow = -1;
+    for (let i = 1; i < values.length; i++) {
+      if (String(values[i][idCol] || '').trim() === recordId) {
+        targetRow = i + 1;
+        break;
+      }
+    }
+
+    if (targetRow > 0) {
+      sheet.getRange(targetRow, 1, 1, headers.length).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+
+    clearCache();
+    return { id: recordId, saved: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Menghapus baris berdasarkan id di sheet 'products' atau 'projects'.
+ */
+function deleteRecord_(sheetName, id) {
+  const targetId = String(id || '').trim();
+  if (!targetId) {
+    throw new Error('ID wajib diisi');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(LOCK_TIMEOUT_MS);
+  try {
+    const ss = getSpreadsheet_();
+    const sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      throw new Error('Sheet "' + sheetName + '" tidak ditemukan');
+    }
+
+    const values = sheet.getDataRange().getValues();
+    const headers = values[0].map((h) => String(h || '').trim());
+    const idCol = headers.indexOf('id');
+
+    for (let i = 1; i < values.length; i++) {
+      if (String(values[i][idCol] || '').trim() === targetId) {
+        sheet.deleteRow(i + 1);
+        clearCache();
+        return { id: targetId, deleted: true };
+      }
+    }
+
+    throw new Error('Data tidak ditemukan');
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Menyimpan konfigurasi profil/kontak ke sheet 'settings'.
+ */
+function saveSettingsMap_(settings) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(LOCK_TIMEOUT_MS);
+  try {
+    const ss = getSpreadsheet_();
+    let sheet = ss.getSheetByName('settings');
+    if (!sheet) {
+      sheet = ss.insertSheet('settings');
+    }
+
+    sheet.clearContents();
+    const rows = [['key', 'value']];
+    Object.keys(settings).forEach((k) => {
+      rows.push([String(k), sanitizeCell_(String(settings[k] || ''))]);
+    });
+    sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+
+    clearCache();
+    return { saved: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Mengunggah gambar Base64 ke folder Google Drive (DRIVE_FOLDER_ID) dan mengatur izin baca publik.
+ */
+function uploadImageToDrive_(payload) {
+  const folderId = PropertiesService.getScriptProperties().getProperty('DRIVE_FOLDER_ID');
+  if (!folderId) {
+    throw new Error('Script Property DRIVE_FOLDER_ID belum diatur');
+  }
+
+  const mimeType = String(payload.mimeType || '').trim();
+  if (!ALLOWED_IMAGE_TYPES[mimeType]) {
+    throw new Error('Format gambar harus WebP, JPEG, atau PNG');
+  }
+
+  const base64 = String(payload.base64 || '').trim();
+  if (!base64) {
+    throw new Error('Data gambar kosong');
+  }
+
+  const bytes = Utilities.base64Decode(base64);
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    throw new Error('Ukuran gambar melebihi batas 3 MB');
+  }
+
+  const safeName = String(payload.filename || 'thumbnail.webp').replace(/[^a-zA-Z0-9._-]/g, '_');
+  const blob = Utilities.newBlob(bytes, mimeType, safeName);
+  const folder = DriveApp.getFolderById(folderId);
+  const file = folder.createFile(blob);
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+
+  const fileId = file.getId();
+  return {
+    fileId: fileId,
+    url: 'https://lh3.googleusercontent.com/d/' + fileId,
+  };
 }
 
 /**
@@ -245,10 +515,10 @@ function jsonResponse_(ok, data, error) {
 }
 
 /**
- * Utilitas untuk menghapus cache produk & proyek secara manual dari editor Apps Script.
+ * Utilitas untuk menghapus seluruh cache publik secara manual.
  */
 function clearCache() {
-  CacheService.getScriptCache().removeAll(['cache_products', 'cache_projects']);
+  CacheService.getScriptCache().removeAll(['cache_products', 'cache_projects', 'cache_settings']);
 }
 
 /**
@@ -288,6 +558,7 @@ function initSheets() {
       'active',
     ],
     leads: ['created_at', 'name', 'contact', 'need', 'message', 'source'],
+    settings: ['key', 'value'],
   };
 
   Object.keys(schemas).forEach((name) => {

@@ -1,16 +1,17 @@
 import { Link } from 'react-router-dom';
-import { SITE_CONFIG } from '../data/mock';
+import { useSiteConfig } from '../lib/siteContext';
 import styles from './Footer.module.css';
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { site } = useSiteConfig();
 
   return (
     <footer className={styles.footer}>
       <div className={`container ${styles.inner}`}>
         <div className={styles.info}>
-          <p className={styles.brand}>{SITE_CONFIG.brandName}</p>
-          <p className={styles.tagline}>{SITE_CONFIG.tagline}</p>
+          <p className={styles.brand}>{site.brandName}</p>
+          <p className={styles.tagline}>{site.tagline}</p>
         </div>
 
         <nav aria-label="Navigasi footer" className={styles.links}>
@@ -29,7 +30,7 @@ export default function Footer() {
         </nav>
 
         <p className={styles.copy}>
-          &copy; {year} {SITE_CONFIG.brandName}. Seluruh hak cipta dilindungi.
+          &copy; {year} {site.brandName}. Seluruh hak cipta dilindungi.
         </p>
       </div>
     </footer>
