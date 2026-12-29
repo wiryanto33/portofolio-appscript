@@ -1,0 +1,1 @@
+import{j as a,L as n}from"./index-gVCzIHAM.js";function i(){return a.jsxs("section",{className:"container page-placeholder",children:[a.jsx("h1",{children:"Halaman tidak ditemukan"}),a.jsx("p",{children:"Tautan yang Anda buka tidak tersedia atau sudah dipindahkan."}),a.jsx("p",{children:a.jsx(n,{to:"/",children:"Kembali ke beranda"})})]})}export{i as default};

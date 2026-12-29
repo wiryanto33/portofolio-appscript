@@ -1,0 +1,1 @@
+import{j as a}from"./index-gVCzIHAM.js";function e(){return a.jsxs("section",{className:"container page-placeholder",children:[a.jsx("h1",{children:"Karya"}),a.jsx("p",{children:"Daftar portofolio website dan aplikasi mobile akan ditampilkan di halaman ini pada tahap berikutnya."})]})}export{e as default};

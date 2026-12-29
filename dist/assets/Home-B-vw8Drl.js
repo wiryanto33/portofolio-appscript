@@ -1,0 +1,1 @@
+import{j as e,S as r}from"./index-gVCzIHAM.js";function t(){return e.jsxs("section",{className:"container page-placeholder",children:[e.jsx("h1",{children:r.heroTitle}),e.jsx("p",{children:r.heroSubtitle})]})}export{t as default};

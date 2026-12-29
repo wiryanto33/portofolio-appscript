@@ -1,0 +1,25 @@
+:root {
+  --teal: #0F766E;      /* tombol, tautan, status aktif */
+  --teal-soft: #E6F2F0; /* latar pratinjau */
+  --ink: #14213D;       /* judul, teks, blok gelap */
+  --muted: #566074;     /* teks pendukung */
+  --surface: #F2F4F7;
+  --line: #E3E7EC;
+  --bg: #FFFFFF;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+
+  --font-heading: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+
+  --container-max: 1120px;
+  --container-pad: 24px;
+  --section-gap: 80px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --section-gap: 48px;
+  }
+}

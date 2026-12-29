@@ -1,0 +1,1 @@
+import{j as a}from"./index-gVCzIHAM.js";function n(){return a.jsxs("section",{className:"container page-placeholder",children:[a.jsx("h1",{children:"Jasa"}),a.jsx("p",{children:"Informasi layanan pembuatan website, aplikasi mobile, cakupan kerja, dan form kebutuhan."})]})}export{n as default};
